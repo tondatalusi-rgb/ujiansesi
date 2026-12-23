@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bank Soal Evaluasi II PPPK Orientasi - Paket Gabungan</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --border: #e2e8f0;
+      --answer-bg: #ecfdf5;
+      --answer-border: #a7f3d0;
+      --answer-text: #065f46;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      line-height: 1.6;
+      margin: 0;
+      padding: 24px 16px;
+      background-color: var(--bg);
+      color: var(--text);
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    }
+
+    header h1 {
+      margin: 0 0 6px;
+      font-size: 1.4rem;
+      color: var(--text);
+    }
+
+    header p {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .search-input {
+      flex: 1 1 260px;
+      padding: 10px 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+    }
+
+    button {
+      padding: 10px 14px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: #1e293b;
+    }
+
+    .btn-secondary:hover {
+      background: #cbd5e1;
+    }
+
+    .btn-toggle {
+      background: #eff6ff;
+      color: var(--primary);
+      border: 1px solid #bfdbfe;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      margin-top: 10px;
+    }
+
+    .btn-toggle:hover {
+      background: #dbeafe;
+    }
+
+    .soal-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 22px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+    }
+
+    .soal-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .badge {
+      background: #f1f5f9;
+      color: var(--muted);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.78rem;
+    }
+
+    .pertanyaan {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .jawaban-box {
+      display: none;
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: var(--answer-bg);
+      border: 1px solid var(--answer-border);
+      color: var(--answer-text);
+      font-size: 0.94rem;
+    }
+
+    .jawaban-box.show {
+      display: block;
+    }
+
+    .empty-state {
+      display: none;
+      text-align: center;
+      padding: 36px 20px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>BANK SOAL EVALUASI II PPPK ORIENTASI : PAKET GABUNGAN</h1>
+      <p>Total 50 butir soal dari sheet <strong>PAKET GABUNGAN</strong>. Gunakan kolom pencarian atau tombol tampilkan jawaban untuk belajar.</p>
+      <div class="toolbar">
+        <input
+          type="text"
+          id="searchInput"
+          class="search-input"
+          placeholder="Cari nomor atau kata kunci soal / jawaban..."
+          aria-label="Cari soal"
+        />
+        <button type="button" id="toggleAllBtn" class="btn-primary">Tampilkan Semua Jawaban</button>
+        <button type="button" id="resetBtn" class="btn-secondary">Reset Pencarian</button>
+      </div>
+    </header>
+
+    <main id="soalContainer"></main>
+    <div id="emptyState" class="empty-state">Tidak ada soal yang cocok dengan kata kunci pencarian.</div>
+  </div>
+
+  <script>
+    const dataSoal = [
+      { no: 1, pertanyaan: "konteks materi Adaptif / perubahan lingkungan strategis]", jawaban: "perlu direspons dengan kemampuan adaptasi, inovasi, dan penyesuaian cara kerja" },
+      { no: 2, pertanyaan: "Manakah pernyataan yang paling tepat mengenai “bertindak proaktif”?", jawaban: "berarti mengambil inisiatif yang relevan untuk menghadapi persoalan atau perubahan tanpa selalu menunggu perintah" },
+      { no: 3, pertanyaan: "Suatu unit kerja menghadapi situasi yang berkaitan dengan “keterkaitan modul bela negara”. Analisis yang paling tepat terhadap situasi tersebut adalah ...", jawaban: "Wawasan Kebangsaan, Analisis Isu Kontemporer, dan Kesiapsiagaan Bela Negara dipelajari sebagai satu kesatuan untuk menunjukkan sikap perilaku bela negara" },
+      { no: 4, pertanyaan: "Hubungan sebab-akibat yang paling tepat dalam konteks “pelayanan prima” adalah ...", jawaban: "memberikan pelayanan publik yang profesional dan berkualitas" },
+      { no: 5, pertanyaan: "Hubungan sebab-akibat yang paling tepat dalam konteks “korupsi” adalah ...", jawaban: "perilaku yang perlu dipahami dan diwaspadai karena dapat merusak integritas serta kinerja pemerintahan" },
+      { no: 6, pertanyaan: "Hubungan sebab-akibat yang paling tepat dalam konteks “lintas fungsi” adalah ...", jawaban: "dapat membantu mengatasi persoalan yang lintas fungsi atau membutuhkan kontribusi beberapa pihak" },
+      { no: 7, pertanyaan: "Perbandingan yang paling tepat untuk menjelaskan “berpikir kritis” adalah ...", jawaban: "menganalisis persoalan secara objektif dan matang untuk merumuskan alternatif pemecahan masalah" },
+      { no: 8, pertanyaan: "Suatu keputusan telah diambil dalam situasi yang berkaitan dengan “studi kasus kolaboratif”. Bagaimana keputusan tersebut seharusnya dinilai berdasarkan materi?", jawaban: "menekankan kemampuan menerapkan kerja sama, pembagian peran, dan pemanfaatan sumber daya untuk tujuan bersama" },
+      { no: 9, pertanyaan: "Dari pilihan berikut, manakah pernyataan yang paling tepat mengenai konsep yang dibahas dalam materi Berorientasi Pelayanan?", jawaban: "menyediakan akses bagi warga untuk mengetahui persyaratan, prosedur, biaya, dan informasi terkait layanan" },
+      { no: 10, pertanyaan: "Suatu keputusan telah diambil dalam situasi yang berkaitan dengan “Smart ASN”. Bagaimana keputusan tersebut seharusnya dinilai berdasarkan materi?", jawaban: "profil ASN yang diperlukan untuk mendukung birokrasi berkelas dunia dalam menghadapi perubahan lingkungan strategis" },
+      { no: 11, pertanyaan: "Perbandingan yang paling tepat untuk menjelaskan “fungsi ASN” adalah ...", jawaban: "sebagai pelaksana kebijakan publik, pelayan publik, serta perekat dan pemersatu bangsa" },
+      { no: 12, pertanyaan: "Manakah pernyataan yang paling tepat mengenai “membangun tim”?", jawaban: "merupakan salah satu pokok kegiatan kesiapsiagaan bela negara dalam modul" },
+      { no: 13, pertanyaan: "Suatu unit kerja menghadapi situasi yang berkaitan dengan “efektif dan efisien”. Analisis yang paling tepat terhadap situasi tersebut adalah ...", jawaban: "penggunaan sumber daya publik harus menghasilkan manfaat yang optimal dengan cara yang bertanggung jawab" },
+      { no: 14, pertanyaan: "Dari pilihan berikut, manakah pernyataan yang paling tepat mengenai “aspek normatif kolaborasi”?", jawaban: "kolaborasi pemerintahan perlu dilakukan dalam kerangka aturan dan kewenangan yang berlaku" },
+      { no: 15, pertanyaan: "Seorang ASN/PPPK menghadapi situasi kerja yang berkaitan dengan “pertanggungjawaban kinerja”. Tindakan yang paling tepat adalah ...", jawaban: "menuntut pegawai dapat menjelaskan proses dan hasil pekerjaan serta dasar tindakan yang diambil" },
+      { no: 16, pertanyaan: "Bagaimana penerapan “nasionalisme dan persatuan kebangsaan” yang tepat dalam pelaksanaan tugas ASN/PPPK?", jawaban: "berkaitan dengan rasa kebangsaan dan komitmen menjaga persatuan bangsa" },
+      { no: 17, pertanyaan: "Jika Anda menghadapi situasi yang berkaitan dengan “learn, unlearn, relearn”, tindakan yang paling tepat dilakukan adalah ...", jawaban: "menunjukkan kemampuan belajar hal baru, meninggalkan pengetahuan atau cara yang tidak lagi relevan, dan mempelajari kembali yang diperlukan" },
+      { no: 18, pertanyaan: "Suatu keputusan telah diambil dalam situasi yang berkaitan dengan “loyalitas terhadap negara”. Bagaimana keputusan tersebut seharusnya dinilai berdasarkan materi?", jawaban: "ditunjukkan dengan menjalankan tugas secara bertanggung jawab demi kepentingan bangsa dan negara" },
+      { no: 19, pertanyaan: "Seorang ASN/PPPK menghadapi situasi kerja yang berkaitan dengan konsep yang dibahas dalam materi Wawasan Kebangsaan dan Nilai-Nilai Bela Negara. Tindakan yang paling tepat adalah ...", jawaban: "Mencerminkan semangat persatuan dalam keberagaman bangsa Indonesia" },
+      { no: 20, pertanyaan: "Jika Anda menghadapi situasi yang berkaitan dengan “isu kontemporer”, tindakan yang paling tepat dilakukan adalah ...", jawaban: "isu kritikal yang terjadi atau berpotensi terjadi dan dapat memengaruhi kehidupan berbangsa, birokrasi, atau pelaksanaan tugas" },
+      { no: 21, pertanyaan: "Bagaimana penerapan konsep yang dibahas dalam materi Wawasan Kebangsaan dan Nilai-Nilai Bela Negara yang tepat dalam pelaksanaan tugas ASN/PPPK?", jawaban: "menjadi salah satu landasan kehidupan berbangsa dan bernegara yang harus dijunjung ASN" },
+      { no: 22, pertanyaan: "Jika Anda menghadapi situasi yang berkaitan dengan “loyalitas kepada Pancasila, UUD NRI 1945, NKRI, dan pemerintahan yang sah”, tindakan yang paling tepat dilakukan adalah ...", jawaban: "merupakan bagian dari komitmen loyal ASN bersama dengan Pancasila, UUD NRI 1945, dan NKRI" },
+      { no: 23, pertanyaan: "Apakah pemahaman yang paling tepat mengenai “tujuan nasional dalam Pembukaan UUD NRI 1945”?", jawaban: "salah satu sistem nasional yang digunakan untuk mencapai kepentingan dan tujuan nasional" },
+      { no: 24, pertanyaan: "Manakah pernyataan yang paling tepat mengenai konsep yang dibahas dalam materi Wawasan Kebangsaan dan Nilai-Nilai Bela Negara?", jawaban: "menunjukkan pentingnya mengutamakan kepentingan bersama di atas kepentingan kelompok atau golongan" },
+      { no: 25, pertanyaan: "Suatu unit kerja menghadapi situasi yang berkaitan dengan “bela negara dan kepentingan nasional”. Analisis yang paling tepat terhadap situasi tersebut adalah ...", jawaban: "mengutamakan kepentingan bangsa dan negara serta melaksanakan tugas dalam kerangka NKRI" },
+      { no: 26, pertanyaan: "Seorang ASN/PPPK menghadapi situasi kerja yang berkaitan dengan “pelayanan yang adil”. Tindakan yang paling tepat adalah ...", jawaban: "berarti memberikan layanan secara adil tanpa membedakan penerima berdasarkan latar belakang" },
+      { no: 27, pertanyaan: "Dari pilihan berikut, manakah pernyataan yang paling tepat mengenai “mass communication, termasuk hoaks”?", jawaban: "bagian isu mass communication yang perlu diwaspadai dalam konteks isu strategis kontemporer" },
+      { no: 28, pertanyaan: "Suatu unit kerja menghadapi situasi yang berkaitan dengan “lingkungan kerja kondusif”. Analisis yang paling tepat terhadap situasi tersebut adalah ...", jawaban: "membangun budaya kerja yang saling menghargai dan mendukung pelayanan publik yang adil" },
+      { no: 29, pertanyaan: "Dari pilihan berikut, manakah pernyataan yang paling tepat mengenai konsep yang dibahas dalam materi Loyal?", jawaban: "merupakan prinsip penting dalam pelaksanaan pelayanan oleh ASN" },
+      { no: 30, pertanyaan: "Seorang ASN/PPPK menghadapi situasi kerja yang berkaitan dengan “berpikir kreatif”. Tindakan yang paling tepat adalah ...", jawaban: "cenderung mencari kemungkinan lain dan memperkaya pilihan solusi" },
+      { no: 31, pertanyaan: "Manakah pernyataan yang paling tepat mengenai “sikap ASN dalam keberagaman”?", jawaban: "menghargai perbedaan dan tetap menjaga persatuan dalam menjalankan tugas" },
+      { no: 32, pertanyaan: "Apakah pemahaman yang paling tepat mengenai konsep yang dibahas dalam materi Harmonis?", jawaban: "menjadi pedoman penting dalam mewujudkan suasana harmonis dalam lingkungan kerja dan pelayanan" },
+      { no: 33, pertanyaan: "Suatu keputusan telah diambil dalam situasi yang berkaitan dengan “gap analysis”. Bagaimana keputusan tersebut seharusnya dinilai berdasarkan materi?", jawaban: "perbandingan antara kinerja aktual dengan kinerja potensial atau yang diharapkan" },
+      { no: 34, pertanyaan: "Apakah pemahaman yang paling tepat mengenai “membangun tim”?", jawaban: "merupakan bagian dari kegiatan kesiapsiagaan bela negara" },
+      { no: 35, pertanyaan: "Suatu keputusan telah diambil dalam situasi yang berkaitan dengan “nilai dasar BerAKHLAK”. Bagaimana keputusan tersebut seharusnya dinilai berdasarkan materi?", jawaban: "merupakan core values ASN yang mencakup Berorientasi Pelayanan, Akuntabel, Kompeten, Harmonis, Loyal, Adaptif, dan Kolaboratif" },
+      { no: 36, pertanyaan: "Apakah pemahaman yang paling tepat mengenai konsep yang dibahas dalam materi Adaptif?", jawaban: "menuntut ASN memahami dan menyesuaikan cara kerja agar tetap relevan" },
+      { no: 37, pertanyaan: "Manakah pernyataan yang paling tepat mengenai “tingkatan akuntabilitas”?", jawaban: "dapat mencakup akuntabilitas personal, individu, kelompok, organisasi, dan stakeholder sesuai konteks yang dibahas dalam modul" },
+      { no: 38, pertanyaan: "Bagaimana penerapan “kewaspadaan dini” yang tepat dalam pelaksanaan tugas ASN/PPPK?", jawaban: "merupakan bagian kegiatan kesiapsiagaan bela negara yang mendukung kemampuan menghadapi potensi situasi yang beragam" },
+      { no: 39, pertanyaan: "Bagaimana penerapan “kepentingan publik” yang tepat dalam pelaksanaan tugas ASN/PPPK?", jawaban: "diperlukan ASN agar pelayanan tidak sekadar memenuhi prosedur tetapi berorientasi pada kepentingan masyarakat" },
+      { no: 40, pertanyaan: "Hubungan sebab-akibat yang paling tepat dalam konteks “melaksanakan tugas dengan kualitas terbaik” adalah ...", jawaban: "merupakan salah satu panduan perilaku nilai Kompeten" },
+      { no: 41, pertanyaan: "Hubungan sebab-akibat yang paling tepat dalam konteks “rahasia jabatan dan negara” adalah ...", jawaban: "merupakan perilaku loyal yang penting untuk melindungi informasi yang memang berkedudukan sebagai rahasia" },
+      { no: 42, pertanyaan: "Hubungan sebab-akibat yang paling tepat dalam konteks “melaksanakan tugas dengan kualitas terbaik” adalah ...", jawaban: "merupakan salah satu panduan perilaku nilai Kompeten" },
+      { no: 43, pertanyaan: "Bagaimana penerapan “mentalitas kreatif dan adaptif” yang tepat dalam pelaksanaan tugas ASN/PPPK?", jawaban: "merupakan bagian dari mentalitas kreatif dan adaptif" },
+      { no: 44, pertanyaan: "Dari pilihan berikut, manakah pernyataan yang paling tepat mengenai “melaksanakan tugas dengan kualitas terbaik”?", jawaban: "merupakan salah satu panduan perilaku nilai Kompeten" },
+      { no: 45, pertanyaan: "Perbandingan yang paling tepat untuk menjelaskan “kepentingan publik” adalah ...", jawaban: "loyalitas tidak berarti mengabaikan aturan, tetapi melaksanakan tugas sesuai ketentuan dan kepentingan publik" },
+      { no: 46, pertanyaan: "Perbandingan yang paling tepat untuk menjelaskan “melaksanakan tugas dengan kualitas terbaik” adalah ...", jawaban: "merupakan salah satu panduan perilaku nilai Kompeten" },
+      { no: 47, pertanyaan: "Seorang ASN/PPPK menghadapi situasi kerja yang berkaitan dengan “membangun tim”. Tindakan yang paling tepat adalah ...", jawaban: "menjadi salah satu kegiatan kesiapsiagaan bela negara" },
+      { no: 48, pertanyaan: "Apakah pemahaman yang paling tepat mengenai “konflik kepentingan”?", jawaban: "situasi ketika kepentingan pribadi dapat memengaruhi objektivitas dalam menjalankan tugas" },
+      { no: 49, pertanyaan: "Perbandingan yang paling tepat untuk menjelaskan konsep yang dibahas dalam materi Kolaboratif adalah ...", jawaban: "hasil kolaborasi yang muncul dari penggabungan kontribusi dan sumber daya berbagai pihak" },
+      { no: 50, pertanyaan: "Jika Anda menghadapi situasi yang berkaitan dengan “transparansi pelayanan”, tindakan yang paling tepat dilakukan adalah ...", jawaban: "penting untuk meningkatkan kepercayaan publik karena dapat menimbulkan kepuasan pihak yang dilayani" }
+    ];
+
+    const soalContainer = document.getElementById("soalContainer");
+    const searchInput = document.getElementById("searchInput");
+    const toggleAllBtn = document.getElementById("toggleAllBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const emptyState = document.getElementById("emptyState");
+
+    let semuaTerbuka = false;
+
+    function renderSoal(list) {
+      soalContainer.innerHTML = "";
+      if (list.length === 0) {
+        emptyState.style.display = "block";
+        return;
+      }
+      emptyState.style.display = "none";
+
+      list.forEach((item) => {
+        const card = document.createElement("article");
+        card.className = "soal-card";
+        card.innerHTML = `
+          <div class="soal-meta">
+            <span>SOAL NO. ${item.no}</span>
+            <span class="badge">PAKET GABUNGAN</span>
+          </div>
+          <p class="pertanyaan">${item.pertanyaan}</p>
+          <button type="button" class="btn-toggle" data-id="${item.no}">Lihat Jawaban</button>
+          <div class="jawaban-box" id="jawaban-${item.no}">
+            <strong>Jawaban:</strong> ${item.jawaban}
+          </div>
+        `;
+
+        const btn = card.querySelector(".btn-toggle");
+        const box = card.querySelector(".jawaban-box");
+
+        if (semuaTerbuka) {
+          box.classList.add("show");
+          btn.textContent = "Sembunyikan Jawaban";
+        }
+
+        btn.addEventListener("click", () => {
+          const isOpen = box.classList.toggle("show");
+          btn.textContent = isOpen ? "Sembunyikan Jawaban" : "Lihat Jawaban";
+        });
+
+        soalContainer.appendChild(card);
+      });
+    }
+
+    function filterSoal() {
+      const keyword = searchInput.value.trim().toLowerCase();
+      if (!keyword) {
+        renderSoal(dataSoal);
+        return;
+      }
+
+      const filtered = dataSoal.filter(
+        (item) =>
+          String(item.no).includes(keyword) ||
+          item.pertanyaan.toLowerCase().includes(keyword) ||
+          item.jawaban.toLowerCase().includes(keyword)
+      );
+      renderSoal(filtered);
+    }
+
+    searchInput.addEventListener("input", filterSoal);
+
+    toggleAllBtn.addEventListener("click", () => {
+      semuaTerbuka = !semuaTerbuka;
+      toggleAllBtn.textContent = semuaTerbuka ? "Sembunyikan Semua Jawaban" : "Tampilkan Semua Jawaban";
+      document.querySelectorAll(".jawaban-box").forEach((box) => {
+        box.classList.toggle("show", semuaTerbuka);
+      });
+      document.querySelectorAll(".btn-toggle").forEach((btn) => {
+        btn.textContent = semuaTerbuka ? "Sembunyikan Jawaban" : "Lihat Jawaban";
+      });
+    });
+
+    resetBtn.addEventListener("click", () => {
+      searchInput.value = "";
+      renderSoal(dataSoal);
+    });
+
+    renderSoal(dataSoal);
+  </script>
+</body>
+</html>
